@@ -205,11 +205,12 @@ if not SKIP_CUDA_BUILD:
         torch._C._GLIBCXX_USE_CXX11_ABI = True
 
     if HIP_BUILD:
+        # No -std flag: torch's cpp_extension already passes the standard its headers need (C++20
+        # from torch 2.13), and an explicit flag here would come later on the command line and win.
         extra_compile_args = {
-            "cxx": ["-O3", "-std=c++17"],
+            "cxx": ["-O3"],
             "nvcc": [
                 "-O3",
-                "-std=c++17",
                 f"--offload-arch={os.getenv('HIP_ARCHITECTURES', 'native')}",
                 "-U__CUDA_NO_HALF_OPERATORS__",
                 "-U__CUDA_NO_HALF_CONVERSIONS__",
